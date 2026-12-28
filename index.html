@@ -32,8 +32,8 @@ code,pre{display:block;background:#eaf4ff;padding:12px;border-radius:12px;margin
 <nav id="nav"><a href="#home">🏠 Home</a><a href="#files">📁 My files</a><a href="#api">🔑 API</a><a href="#bot">🤖 Connect bot</a><a href="#help">📖 How to use</a><button id="logout">🚪 Logout</button></nav>
 <main>
 <section id="auth" class="card center" hidden><h1>⛄ Welcome to UNTELE</h1><p>Apni files apne Telegram channel me rakho, link se share karo.</p>
-<input id="user" type="email" placeholder="📧 Gmail address" autocomplete="email"><input id="pass" type="password" placeholder="🔒 Password (8+)" autocomplete="current-password">
-<button data-auth="login">Login</button><button data-auth="register" class="alt">Naya account banao</button></section>
+<input id="user" placeholder="👤 Username" autocomplete="username" autocapitalize="none"><input id="pass" type="password" placeholder="🔒 Password (8+)" autocomplete="current-password">
+<input id="pass2" type="password" placeholder="🔒 Password dobara daalo" autocomplete="new-password" hidden><button id="go">Login</button><button id="swap" class="alt">Naya account banao</button></section>
 <section data-page="home" class="card center" hidden><h1>Hello <span id="who"></span> 👋</h1><p id="status"></p>
 <label class="drop">☁️<br>Photo, video ya koi bhi file chuno<input id="file" type="file" hidden></label><progress id="bar" value="0" max="1" hidden></progress><b id="pct"></b><div id="result"></div></section>
 <section data-page="files" class="card" hidden><h2>📁 My files</h2><div id="list"></div></section>
@@ -70,7 +70,12 @@ async function load(){
     $('#ex3').textContent=`<script src="${location.origin}/untele.js"><\/script>\n<script>\n  // file = <input type="file"> se\n  const d = await untele(file, "${me.key}", p => console.log(p + "%"));\n  console.log(d.link);\n<\/script>`.replace('<script>\n','<script type="module">\n')}
   await show()}
 window.onhashchange=run(show);
-document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=run(async()=>{await api(b.dataset.auth,{username:$('#user').value,password:$('#pass').value});$('#pass').value='';location.hash='home';await load()}));
+let reg=false;
+$('#swap').onclick=()=>{reg=!reg;$('#pass2').hidden=!reg;$('#pass2').value='';$('#go').textContent=reg?'Account banao':'Login';$('#swap').textContent=reg?'Pehle se account hai? Login':'Naya account banao'};
+$('#go').onclick=run(async()=>{
+  if(reg&&$('#pass').value!==$('#pass2').value)throw Error('Dono password same nahi hain');
+  await api(reg?'register':'login',{username:$('#user').value,password:$('#pass').value});
+  $('#pass').value=$('#pass2').value='';location.hash='home';await load()});
 $('#logout').onclick=run(async()=>{await api('logout',{});location.hash='';await load()});
 $('#newkey').onclick=run(async()=>{await api('newkey',{});await load();toast('Nayi key ban gayi')});
 $('#connect').onclick=run(async()=>{await api('connect',{token:$('#token').value,chat:$('#chat').value});$('#token').value='';await load();toast('✅ Bot connect ho gaya');location.hash='home'});
