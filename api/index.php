@@ -4,19 +4,20 @@ function crash($m){if(!headers_sent()){http_response_code(500);header('Content-T
 set_exception_handler(function($e){crash($e->getMessage().' (line '.$e->getLine().')');});
 register_shutdown_function(function(){$e=error_get_last();if($e&&in_array($e['type'],[E_ERROR,E_PARSE,E_COMPILE_ERROR]))crash($e['message'].' (line '.$e['line'].')');});
 const CHUNK = 4000000;
+// PRIVATE repo me hi rakhna. Ye keys kisi ko mat dena.
+const DB_URL = 'https://apks-5c4b8-default-rtdb.firebaseio.com';
+const DB_SECRET = 'ytyw8IlhJAYW0bbVnIaiP234p41yRRi0qNEyncXq';
+const APP_KEY = 'DDyHBxFR17hBdl48NRQWir2R2OOXXmXHbNIYd2Pu';
 function out($d,$c=200){http_response_code($c);header('Content-Type: application/json');echo json_encode($d);exit;}
 function fail($m,$c=400){out(['ok'=>false,'error'=>$m],$c);}
 function fb($method,$path,$body=null,$head=[]){
   static $h; $h=$h?:curl_init(); curl_reset($h);
-  $secret=trim((string)getenv('FIREBASE_SECRET'));
-  $app=strlen((string)getenv('APP_SECRET'));
-  if(!$secret||$app<16) fail('Keys check: FIREBASE_SECRET='.($secret?'OK':'MISSING').', APP_SECRET='.($app>=16?'OK':($app?'CHHOTA':'MISSING')).', FIREBASE_DB_URL='.(getenv('FIREBASE_DB_URL')?'OK':'MISSING').', Environment='.(getenv('VERCEL_ENV')?:'?'),500);
-  $url=rtrim(getenv('FIREBASE_DB_URL')?:'https://apks-5c4b8-default-rtdb.firebaseio.com','/');
+  $secret=DB_SECRET;$url=DB_URL;
   curl_setopt_array($h,[CURLOPT_URL=>"$url/untele/$path.json?auth=".urlencode($secret),CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>15,CURLOPT_HTTPHEADER=>$head]);
   if($body!==null) curl_setopt($h,CURLOPT_POSTFIELDS,json_encode($body));
   $r=curl_exec($h);$c=curl_getinfo($h,CURLINFO_HTTP_CODE);
   if($c==412) return false;
-  if($r===false||$c!=200) fail('Firebase error: secret aur database URL check karo',500);
+  if($r===false||$c!=200) fail('Firebase error '.$c.': '.($c==401?'DB_SECRET galat ya delete ho gaya':($c==404?'DB_URL galat':substr((string)($r?:curl_error($h)),0,120))),500);
   return json_decode($r,true);
 }
 function db($cmd,$k,$v=null,...$o){
@@ -31,7 +32,7 @@ function db($cmd,$k,$v=null,...$o){
 }
 function get($k){$v=db('GET',$k);return $v?json_decode($v,true):null;}
 function put($k,$v){db('SET',$k,json_encode($v));}
-function key32(){return hash('sha256',getenv('APP_SECRET'),true);}
+function key32(){return hash('sha256',APP_KEY,true);}
 function enc($s){$iv=random_bytes(12);$c=openssl_encrypt($s,'aes-256-gcm',key32(),1,$iv,$tag);return base64_encode($iv.$tag.$c);}
 function dec($s){$b=base64_decode($s);return openssl_decrypt(substr($b,28),'aes-256-gcm',key32(),1,substr($b,0,12),substr($b,12,16));}
 function tg($token,$method,$p=[]){
