@@ -8,8 +8,9 @@ function out($d,$c=200){http_response_code($c);header('Content-Type: application
 function fail($m,$c=400){out(['ok'=>false,'error'=>$m],$c);}
 function fb($method,$path,$body=null,$head=[]){
   static $h; $h=$h?:curl_init(); curl_reset($h);
-  $secret=getenv('FIREBASE_SECRET');
-  if(!$secret||strlen((string)getenv('APP_SECRET'))<16) fail('Vercel me FIREBASE_SECRET aur APP_SECRET (16+ letters) add karke Redeploy karo',500);
+  $secret=trim((string)getenv('FIREBASE_SECRET'));
+  $app=strlen((string)getenv('APP_SECRET'));
+  if(!$secret||$app<16) fail('Keys check: FIREBASE_SECRET='.($secret?'OK':'MISSING').', APP_SECRET='.($app>=16?'OK':($app?'CHHOTA':'MISSING')).', FIREBASE_DB_URL='.(getenv('FIREBASE_DB_URL')?'OK':'MISSING').', Environment='.(getenv('VERCEL_ENV')?:'?'),500);
   $url=rtrim(getenv('FIREBASE_DB_URL')?:'https://apks-5c4b8-default-rtdb.firebaseio.com','/');
   curl_setopt_array($h,[CURLOPT_URL=>"$url/untele/$path.json?auth=".urlencode($secret),CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>15,CURLOPT_HTTPHEADER=>$head]);
   if($body!==null) curl_setopt($h,CURLOPT_POSTFIELDS,json_encode($body));
