@@ -1,46 +1,56 @@
 <!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UNTELE — apni files, apna Telegram</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet"><style>
+<title>UNTELE</title><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;font-family:Fredoka,system-ui,sans-serif;color:#17356b;background:linear-gradient(160deg,#e3f2ff,#fff,#ffe3f1,#d6eaff);background-attachment:fixed;overflow-x:hidden}
-header{display:flex;gap:12px;align-items:center;padding:14px;font-size:24px;color:#1f6fe5}
-main{position:relative;z-index:2;max-width:620px;margin:auto;padding:12px 14px 110px}
-.card{position:relative;z-index:2;background:#fffffff0;border:2px solid #fff;border-radius:26px;padding:22px;box-shadow:0 12px 40px #1f6fe533;animation:pop .5s}
-main.card{margin:40px auto;padding:22px}.center{text-align:center}
-@keyframes pop{from{opacity:0;transform:scale(.94)}}
-input,button{font:inherit;width:100%;margin:6px 0;padding:13px;border-radius:14px;border:2px solid #b9d9ff}
-button{border:0;background:linear-gradient(90deg,#1f6fe5,#ff5fa8);color:#fff;font-weight:600;cursor:pointer}
-button.alt{background:#ffe3f1;color:#c2256e}
-:focus-visible{outline:3px solid #ff5fa8}
-#menu{width:44px;margin:0;padding:6px}
-nav{position:fixed;inset:0 auto 0 0;width:250px;background:#fff;z-index:9;padding:24px 16px;transform:translateX(-105%);transition:.35s;box-shadow:8px 0 30px #1f6fe540}
-nav.open{transform:none}nav a{display:block;padding:14px;border-radius:12px;color:#17356b;text-decoration:none}nav a:hover{background:#ffe3f1}
-.drop{display:block;border:3px dashed #ff8cc0;border-radius:20px;padding:34px;font-size:18px;cursor:pointer;background:#f3f9ff}
-progress{width:100%;accent-color:#ff5fa8}
-code,pre{display:block;background:#eaf4ff;padding:12px;border-radius:12px;margin:8px 0;overflow:auto;word-break:break-all}pre{white-space:pre-wrap}
-.copy{cursor:pointer;border:1px dashed #1f6fe5}.row{padding:12px 0;border-bottom:1px solid #ffd0e6;word-break:break-word}
-#snow i{position:fixed;top:-30px;color:#7db8ff;font-style:normal;pointer-events:none;z-index:1;will-change:transform;animation:fall linear infinite}
-@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
-.santa{position:fixed;top:70px;left:0;font-size:30px;white-space:nowrap;pointer-events:none;animation:fly 16s linear infinite}
-@keyframes fly{from{transform:translate(105vw,0)}50%{transform:translate(40vw,-25px)}to{transform:translate(-220px,0)}}
-.ground{position:fixed;bottom:0;width:100%;text-align:center;font-size:40px;padding-top:16px;background:#fff;border-radius:50% 50% 0 0;box-shadow:0 -6px 24px #9ccaff66}
-#toast{word-break:break-word;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#17356b;color:#fff;padding:12px 18px;border-radius:30px;opacity:0;pointer-events:none;z-index:10;width:max-content;max-width:90%}#toast.on{opacity:1}
+body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#141714;background:#f6f5f1;overflow-x:hidden;padding-bottom:40px}
+body:before{content:"";position:absolute;inset:0 0 auto;height:330px;background:linear-gradient(125deg,#14553a,#1f7a4d 50%,#8a5a33);border-radius:0 0 50% 50%/0 0 70px 70px;z-index:-1}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;line-height:1.2;margin:8px 0}p{color:#5f655f}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;color:#fff;font:800 24px 'Baloo 2',sans-serif}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:560px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:28px;padding:24px;box-shadow:0 18px 45px #10121018;animation:in .45s ease}@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.center{text-align:center}.hero{width:74px;height:74px;margin:0 auto 6px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#1f7a4d,#8a5a33);color:#fff}.hero .i{width:38px;height:38px}
+input{width:100%;font:inherit;padding:15px 16px;margin:6px 0;border:2px solid #e3e1da;border-radius:16px;background:#fbfaf8}input:focus{outline:0;border-color:#1f7a4d;box-shadow:0 0 0 4px #1f7a4d26}
+button{font:800 16px Nunito,sans-serif;width:100%;display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0;padding:15px;border:0;border-radius:16px;color:#fff;background:linear-gradient(95deg,#1f7a4d,#8a5a33);cursor:pointer}button:active{transform:scale(.98)}
+button.alt{background:#f5ede4;color:#8a5a33}
+#menu{width:42px;height:42px;padding:0;margin:0;background:#ffffff1f}
+nav{position:fixed;inset:0 auto 0 0;width:270px;background:#fff;z-index:9;padding:28px 16px;transform:translateX(-110%);transition:.3s;box-shadow:12px 0 40px #10121055}nav.open{transform:none}
+nav a{display:flex;gap:14px;align-items:center;padding:14px;margin:4px 0;border-radius:14px;color:#141714;text-decoration:none;font-weight:800}nav a .i{color:#1f7a4d}nav a:hover{background:linear-gradient(90deg,#e8f3ec,#f5ede4)}
+.drop{display:block;margin-top:14px;border:2px dashed #93c2a8;border-radius:22px;padding:34px 14px;background:linear-gradient(160deg,#f2f8f4,#f9f4ee);cursor:pointer;font-weight:800}.drop .i{width:52px;height:52px;color:#1f7a4d;display:block;margin:0 auto 8px;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.chip{display:inline-block;padding:7px 16px;border-radius:30px;background:#f5ede4;color:#8a5a33;font-weight:800;font-size:14px}.chip.ok{background:#e8f3ec;color:#14553a}
+#ring{width:130px;height:130px;margin:18px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#fff 60%,#0000 61%),conic-gradient(#8a5a33 calc(var(--p)*1%),#e3e1da 0);font:800 26px 'Baloo 2',sans-serif}
+.link{display:flex;gap:8px;margin-top:10px;align-items:center}.link code{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+code,pre{background:#eef3ee;padding:12px;border-radius:14px;font-size:13px}#key{display:block;word-break:break-all;cursor:pointer}pre{white-space:pre-wrap;word-break:break-all}
+.mini{width:44px;height:44px;flex:none;margin:0;padding:0;display:grid;place-items:center;border-radius:14px;background:#e8f3ec;color:#14553a}a.mini{background:#f5ede4;color:#8a5a33}
+.row{padding:14px 0;border-bottom:1px solid #ebe8e1}.meta{display:flex;gap:12px;align-items:center}.meta>.i{width:34px;height:34px;color:#8a5a33}.meta b{display:block;word-break:break-word}small{color:#7a7f78}
+#botcard{display:flex;gap:14px;align-items:center;padding:16px;margin:10px 0 16px;border-radius:20px;background:linear-gradient(95deg,#e8f3ec,#f5ede4)}#botcard>.i{width:40px;height:40px;color:#1f7a4d}#botcard b,#botcard span{display:block}#botcard>.ok{width:26px;height:26px;margin-left:auto;color:#8a5a33}
+ol{padding:0;counter-reset:s}li{counter-increment:s;list-style:none;display:flex;gap:12px;margin:14px 0}li:before{content:counter(s);width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#1f7a4d,#8a5a33)}
+#snow i{position:fixed;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 7px #b08a68;pointer-events:none;z-index:5;animation:fall linear infinite}@keyframes fall{to{transform:translate(35px,108vh)}}
+.santa{position:absolute;top:62px;left:0;font-size:24px;white-space:nowrap;pointer-events:none;animation:fly 15s linear infinite}@keyframes fly{from{transform:translate(105vw,0)}50%{transform:translate(40vw,-12px)}to{transform:translate(-180px,0)}}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:13px 20px;border-radius:30px;background:#141714;color:#fff;opacity:0;pointer-events:none;z-index:10;word-break:break-word}#toast.on{opacity:1}
+body:before{background:linear-gradient(135deg,#0b0d0b 45%,#14553a);border-radius:0 0 32px 32px}
+.card{border:1px solid #e8e5dd;border-radius:22px}
+button{background:#101210}button:hover{background:#14553a}button.alt{background:#f5ede4;color:#6e4526}button.alt:hover{background:#ecdfd1}
+#connect{background:#1f7a4d}#menu{background:#ffffff1f}
+.hero{background:linear-gradient(135deg,#101210,#1f7a4d)}
+li:before{background:#101210}
+header{letter-spacing:2px}header>.i{color:#c99a6e}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#snow,.santa{display:none}}
-</style></head><body>
-<div id="snow" aria-hidden="true"></div><div class="santa" aria-hidden="true">🦌🦌🛷🎅</div><div class="ground" aria-hidden="true">🎄 ⛄ 🎄 🎁 🎄</div>
-<header><button id="menu" aria-label="Menu" hidden>⋮</button><b>❄️ UNTELE</b></header>
-<nav id="nav"><a href="#home">🏠 Home</a><a href="#files">📁 My files</a><a href="#api">🔑 API</a><a href="#bot">🤖 Connect bot</a><a href="#help">📖 How to use</a><button id="logout">🚪 Logout</button></nav>
+</style></head><body><svg hidden><symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol><symbol id="folder" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v11H3z"/></symbol><symbol id="key" viewBox="0 0 24 24"><path d="M15 8a5 5 0 1 1-4.5 2.8L3 18v3h4v-2h2v-2h2"/></symbol><symbol id="bot" viewBox="0 0 24 24"><path d="M5 8h14v11H5zM12 8V4M9 13h.01M15 13h.01"/></symbol><symbol id="book" viewBox="0 0 24 24"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></symbol><symbol id="out" viewBox="0 0 24 24"><path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></symbol><symbol id="copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5"/></symbol><symbol id="menu" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01"/></symbol><symbol id="flake" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17L21 7"/></symbol><symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol></svg>
+<div id="snow" aria-hidden="true"></div><div class="santa" aria-hidden="true">🦌🦌🛷🎅</div>
+<header><button id="menu" aria-label="Menu" hidden><svg class="i"><use href="#menu"/></svg></button><svg class="i"><use href="#flake"/></svg>UNTELE</header>
+<nav id="nav"><a href="#home"><svg class="i"><use href="#home"/></svg>Home</a><a href="#files"><svg class="i"><use href="#folder"/></svg>My files</a><a href="#api"><svg class="i"><use href="#key"/></svg>API</a><a href="#bot"><svg class="i"><use href="#bot"/></svg>Connect bot</a><a href="#help"><svg class="i"><use href="#book"/></svg>How to use</a><button id="logout" class="alt"><svg class="i"><use href="#out"/></svg>Logout</button></nav>
 <main>
-<section id="auth" class="card center" hidden><h1>⛄ Welcome to UNTELE</h1><p>Apni files apne Telegram channel me rakho, link se share karo.</p>
-<input id="user" placeholder="👤 Username" autocomplete="username" autocapitalize="none"><input id="pass" type="password" placeholder="🔒 Password (8+)" autocomplete="current-password">
-<input id="pass2" type="password" placeholder="🔒 Password dobara daalo" autocomplete="new-password" hidden><button id="go">Login</button><button id="swap" class="alt">Naya account banao</button></section>
-<section data-page="home" class="card center" hidden><h1>Hello <span id="who"></span> 👋</h1><p id="status"></p>
-<label class="drop">☁️<br>Photo, video ya koi bhi file chuno<input id="file" type="file" hidden></label><progress id="bar" value="0" max="1" hidden></progress><b id="pct"></b><div id="result"></div></section>
-<section data-page="files" class="card" hidden><h2>📁 My files</h2><div id="list"></div></section>
-<section data-page="api" class="card" hidden><h2>🔑 Tumhari API key</h2><p>Kisi ko mat dena. Is key se tumhare channel me upload hota hai.</p><code id="key" class="copy"></code><button id="newkey" class="alt">♻️ Nayi key banao</button>
-<h3>Upload (max 4 MB)</h3><pre id="ex1"></pre><h3>Files ki list</h3><pre id="ex2"></pre><h3>Badi file (2 GB tak) percent ke saath</h3><pre id="ex3"></pre></section>
-<section data-page="bot" class="card" hidden><h2>🤖 Telegram bot connect</h2><input id="token" type="password" placeholder="Bot token (@BotFather se)"><input id="chat" placeholder="Channel @username ya -100… ID"><button id="connect">🔗 Connect</button></section>
-<section data-page="help" class="card" hidden><h2>📖 Kaise use kare</h2><ol><li>Telegram me @BotFather kholo, /newbot bhejo, token copy karo.</li><li>Ek channel banao. Settings → Administrators me apna bot add karo, Post Messages ON.</li><li>Menu ⋮ → Connect bot me token aur channel dalo. Private channel ka ID -100 se shuru hota hai.</li><li>Home par file chuno. Upload hone par link milega, link dabao to copy.</li><li>Jiske paas link hai wo seedha download kar sakta hai.</li></ol><p>Web se ek file 2 GB tak. Channel se message delete kiya to link band ho sakta hai.</p></section>
+<section id="auth" class="card center" hidden><div class="hero"><svg class="i"><use href="#flake"/></svg></div><h1>Welcome to UNTELE</h1><p>Apni files apne Telegram channel me rakho, link se share karo.</p>
+<input id="user" placeholder="Username" autocomplete="username" autocapitalize="none"><input id="pass" type="password" placeholder="Password (8+)" autocomplete="current-password"><input id="pass2" type="password" placeholder="Password dobara daalo" autocomplete="new-password" hidden>
+<button id="go">Login</button><button id="swap" class="alt">Naya account banao</button></section>
+<section data-page="home" class="card center" hidden><h1>Hello, <span id="who"></span></h1><span id="status" class="chip"></span>
+<label class="drop"><svg class="i"><use href="#up"/></svg>File chuno aur upload karo<br><small>Photo, video, zip, app. 2 GB tak</small><input id="file" type="file" hidden></label><div id="ring" hidden><span id="pct"></span></div><div id="result"></div></section>
+<section data-page="files" class="card" hidden><h2>My files</h2><div id="list"></div></section>
+<section data-page="api" class="card" hidden><h2>Tumhari API key</h2><p>Kisi ko mat dena. Dabao to copy.</p><code id="key"></code><button id="newkey" class="alt"><svg class="i"><use href="#key"/></svg>Nayi key banao</button>
+<h3>Upload (4 MB tak)</h3><pre id="ex1"></pre><h3>Files ki list</h3><pre id="ex2"></pre><h3>Badi file, percent ke saath</h3><pre id="ex3"></pre></section>
+<section data-page="bot" class="card" hidden><h2>Telegram bot</h2><div id="botcard" hidden><svg class="i"><use href="#bot"/></svg><div><b id="bname"></b><span id="cname"></span></div><svg class="i ok"><use href="#check"/></svg></div>
+<input id="token" type="password" placeholder="Bot token (@BotFather se)"><input id="chat" placeholder="Channel @username ya -100 ID" autocapitalize="none"><button id="connect"><svg class="i"><use href="#bot"/></svg>Connect karo</button></section>
+<section data-page="help" class="card" hidden><h2>Kaise use kare</h2><ol><li>Telegram me @BotFather kholo, /newbot bhejo aur token copy karo.</li><li>Channel banao, bot ko admin banao aur Post Messages ON karo.</li><li>Menu se Connect bot kholo, token aur channel @username (ya -100 ID) dalo.</li><li>Home par file chuno. Percent poora hone par link milega.</li><li>Link kholte hi file seedha download hoti hai.</li></ol></section>
 </main><div id="toast" role="status"></div><script src="untele.js"></script><script>
 const $=s=>document.querySelector(s);let me,busy=false;
 const toast=m=>{$('#toast').textContent=m;$('#toast').className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').className='',9000)};
@@ -49,10 +59,11 @@ async function api(a,body){
   const r=await fetch('/api/index.php?a='+a,body===undefined?{}:{method:'POST',headers:{'X-App':'1',...(form?{}:{'Content-Type':'application/json'})},body:form?body:JSON.stringify(body)});
   const t=await r.text();let d;try{d=JSON.parse(t)}catch{d={error:`Server error ${r.status}: ${t.replace(/<[^>]*>/g,'').trim().slice(0,150)}`}}
   if(!d.ok){const e=Error(typeof d.error==='string'?d.error:'Server nahi mila: api/index.php aur vercel.json check karo');e.retry=d.retry;throw e}return d}
-const run=f=>async e=>{try{await f(e)}catch(x){toast('⚠️ '+x.message)}};
-function linkEl(url){const b=document.createElement('code');b.className='copy';b.textContent=url;return b}
+const run=f=>async e=>{try{await f(e)}catch(x){toast(''+x.message)}};
+const icon=n=>`<svg class="i"><use href="#${n}"/></svg>`;
+function linkEl(url){const d=document.createElement('div');d.className='link';d.innerHTML=`<code></code><button class="mini copy">${icon('copy')}</button><a class="mini">${icon('down')}</a>`;d.querySelector('code').textContent=url;d.querySelector('.copy').dataset.copy=url;d.querySelector('a').href=url;return d}
 document.addEventListener('click',run(async e=>{
-  if(e.target.classList.contains('copy')){await navigator.clipboard.writeText(e.target.textContent);toast('✅ Copy ho gaya')}
+  const c=e.target.closest('.copy,#key,.link code');if(c){const v=c.closest('.link')?c.closest('.link').querySelector('code').textContent:c.textContent;await navigator.clipboard.writeText(v);toast('Copy ho gaya')}
   if(!e.target.closest('#menu'))$('#nav').classList.remove('open')}));
 $('#menu').onclick=()=>$('#nav').classList.toggle('open');
 async function show(){
@@ -60,10 +71,11 @@ async function show(){
   document.querySelectorAll('[data-page]').forEach(s=>s.hidden=!me||s.dataset.page!==p);
   $('#auth').hidden=!!me;$('#menu').hidden=!me;
   if(me&&p==='files'){const {files}=await api('files'),l=$('#list');l.textContent=files.length?'':'Abhi koi file nahi. Home se upload karo.';
-    files.forEach(f=>{const d=document.createElement('div');d.className='row';d.append(`📄 ${f.name} (${(f.size/1048576).toFixed(2)} MB)`,linkEl(f.link));l.append(d)})}}
+    files.forEach(f=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<div class="meta">${icon('file')}<div><b></b><small>${(f.size/1048576).toFixed(2)} MB · ${new Date(f.time*1000).toLocaleDateString()}</small></div></div>`;d.querySelector('b').textContent=f.name;d.append(linkEl(f.link));l.append(d)})}}
 async function load(){
   try{me=await api('me')}catch(e){me=null;if(e.message!=='Login karo')toast(e.message)}
-  if(me){$('#who').textContent=me.name;$('#key').textContent=me.key;$('#status').textContent=me.channel?'✅ Channel: '+me.channel:'⚠️ Pehle ⋮ menu se bot connect karo';
+  if(me){$('#who').textContent=me.name;$('#key').textContent=me.key;$('#status').textContent=me.channel?'Connected: '+me.channel:'Pehle menu se bot connect karo';$('#status').className=me.channel?'chip ok':'chip';
+    $('#botcard').hidden=!me.channel;$('#bname').textContent=me.bot?'@'+me.bot:'Bot connected';$('#cname').textContent=me.channel;
     const u=location.origin+'/api/v1';
     $('#ex1').textContent=`curl -X POST ${u} -H "X-API-Key: ${me.key}" -F "file=@photo.jpg"`;
     $('#ex2').textContent=`curl ${u} -H "X-API-Key: ${me.key}"`;
@@ -78,13 +90,13 @@ $('#go').onclick=run(async()=>{
   $('#pass').value=$('#pass2').value='';location.hash='home';await load()});
 $('#logout').onclick=run(async()=>{await api('logout',{});location.hash='';await load()});
 $('#newkey').onclick=run(async()=>{await api('newkey',{});await load();toast('Nayi key ban gayi')});
-$('#connect').onclick=run(async()=>{await api('connect',{token:$('#token').value,chat:$('#chat').value});$('#token').value='';await load();toast('✅ Bot connect ho gaya');location.hash='home'});
+$('#connect').onclick=run(async()=>{await api('connect',{token:$('#token').value,chat:$('#chat').value});$('#token').value='';await load();toast('Bot connect ho gaya');location.hash='bot'});
 $('#file').onchange=run(async e=>{
   const f=e.target.files[0];e.target.value='';if(!f||busy)return;
-  busy=true;const bar=$('#bar'),pct=$('#pct');bar.hidden=false;bar.value=0;pct.textContent='0%';$('#result').textContent='';
-  try{const d=await untele(f,me.key,p=>{bar.value=p/100;pct.textContent=p+'%'});$('#result').append('🎉 Link (dabao to copy):',linkEl(d.link))}
+  busy=true;const bar=$('#ring'),pct=$('#pct');bar.hidden=false;bar.style.setProperty('--p',0);pct.textContent='0%';$('#result').textContent='';
+  try{const d=await untele(f,me.key,p=>{bar.style.setProperty('--p',p);pct.textContent=p+'%'});$('#result').append('Tumhara link tayyar hai',linkEl(d.link))}
   finally{busy=false;bar.hidden=true;pct.textContent=''}});
 window.onbeforeunload=()=>busy||undefined;
-for(let i=0;i<22;i++){const s=document.createElement('i');s.textContent='❄';s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*16}px;animation-duration:${6+Math.random()*10}s;animation-delay:-${Math.random()*12}s`;$('#snow').append(s)}
+for(let i=0;i<30;i++){const s=document.createElement('i'),z=3+Math.random()*6;s.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s`;$('#snow').append(s)}
 load();
 </script></body></html>
