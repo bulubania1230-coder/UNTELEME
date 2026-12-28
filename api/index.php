@@ -58,6 +58,11 @@ function saveFile($u,$name,$parts){
   put("f:$id",$f);fb('POST','uf:'.$u['name'],['id'=>$id,'name'=>$name,'size'=>$f['size'],'time'=>$f['time']]);
   return ['ok'=>true,'id'=>$id,'link'=>'https://'.$_SERVER['HTTP_HOST']."/d/$id"];
 }
+function logit($n,$m){fb('POST',"log:$n",['m'=>$m,'t'=>time()]);}
+function removeFile($n,$id){
+  foreach(fb('GET',"uf:$n")?:[] as $k=>$e){if(($e['id']??'')===$id){fb('DELETE',"uf:$n/$k");db('DEL',"f:$id");logit($n,'File delete: '.$e['name']);out(['ok'=>true]);}}
+  fail('File nahi mili',404);
+}
 function files($n){
   $r=[];foreach(array_reverse(array_values(fb('GET',"uf:$n")?:[])) as $f){$f['link']='https://'.$_SERVER['HTTP_HOST'].'/d/'.$f['id'];$r[]=$f;}
   return $r;
@@ -101,6 +106,8 @@ if($a==='v1'){
   $k=$_SERVER['HTTP_X_API_KEY']??'';$n=$k?db('GET',"k:$k"):null;
   if(!$n) fail('Galat API key',401);
   $u=get("u:$n");$do=$_GET['do']??'';
+  if($do==='info'){$l=files($n);out(['ok'=>true,'user'=>$n,'connected'=>!empty($u['bot']),'bot'=>$u['botname']??'','channel'=>$u['title']??'','files'=>count($l),'bytes'=>array_sum(array_column($l,'size'))]);}
+  if($do==='delete'&&$_SERVER['REQUEST_METHOD']==='POST') removeFile($n,$id);
   if($do==='chunk') out(['ok'=>true]+sendChunk($u,preg_replace('/[^\w.\- ]/u','_',$_POST['name']??'file')));
   if($do==='finish'){
     $p=$in['parts']??[];
@@ -137,7 +144,7 @@ $s=$_COOKIE['sid']??'';$n=$s?db('GET',"s:$s"):null;
 if(!$n) fail('Login karo',401);
 $u=get("u:$n");
 
-if($a==='me') out(['ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'','bot'=>$u['botname']??'']);
+if($a==='me') out(['log'=>array_slice(array_reverse(array_values(fb('GET',"log:$n")?:[])),0,8),'ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'','bot'=>$u['botname']??'']);
 if($a==='files') out(['ok'=>true,'files'=>files($n)]);
 if($_SERVER['REQUEST_METHOD']!=='POST') fail('POST only',405);
 if($a==='logout'){db('DEL',"s:$s");out(['ok'=>true]);}
@@ -145,6 +152,8 @@ if($a==='newkey'){
   db('DEL','k:'.$u['key']);$u['key']='ut_'.bin2hex(random_bytes(24));
   put("u:$n",$u);db('SET','k:'.$u['key'],$n);out(['ok'=>true]);
 }
+if($a==='delete') removeFile($n,preg_replace('/[^a-f0-9]/','',$in['id']??''));
+if($a==='disconnect'){unset($u['bot'],$u['chat'],$u['title'],$u['botname']);put("u:$n",$u);logit($n,'Bot disconnect hua');out(['ok'=>true]);}
 if($a==='connect'){
   $t=trim($in['token']??'');$c=trim($in['chat']??'');
   if(!preg_match('/^\d+:[\w-]{30,}$/',$t)) fail('Bot token galat hai');
@@ -153,7 +162,7 @@ if($a==='connect'){
   if($chat['result']['type']!=='channel') fail('Ye channel nahi hai');
   $m=tg($t,'getChatMember',['chat_id'=>$c,'user_id'=>$me['result']['id']]);
   if(!$m['ok']||$m['result']['status']!=='administrator'||empty($m['result']['can_post_messages'])) fail('Bot ko admin banao aur Post Messages ON karo');
-  $u['bot']=enc($t);$u['chat']=$chat['result']['id'];$u['title']=$chat['result']['title'];$u['botname']=$me['result']['username'];
+  $u['bot']=enc($t);$u['chat']=$chat['result']['id'];$u['title']=$chat['result']['title'];$u['botname']=$me['result']['username'];logit($n,'Bot @'.$u['botname'].' connect hua');
   put("u:$n",$u);out(['ok'=>true]);
 }
 fail('Not found',404);
