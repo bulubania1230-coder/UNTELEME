@@ -137,7 +137,7 @@ $s=$_COOKIE['sid']??'';$n=$s?db('GET',"s:$s"):null;
 if(!$n) fail('Login karo',401);
 $u=get("u:$n");
 
-if($a==='me') out(['ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'']);
+if($a==='me') out(['ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'','bot'=>$u['botname']??'']);
 if($a==='files') out(['ok'=>true,'files'=>files($n)]);
 if($_SERVER['REQUEST_METHOD']!=='POST') fail('POST only',405);
 if($a==='logout'){db('DEL',"s:$s");out(['ok'=>true]);}
@@ -153,7 +153,7 @@ if($a==='connect'){
   if($chat['result']['type']!=='channel') fail('Ye channel nahi hai');
   $m=tg($t,'getChatMember',['chat_id'=>$c,'user_id'=>$me['result']['id']]);
   if(!$m['ok']||$m['result']['status']!=='administrator'||empty($m['result']['can_post_messages'])) fail('Bot ko admin banao aur Post Messages ON karo');
-  $u['bot']=enc($t);$u['chat']=$chat['result']['id'];$u['title']=$chat['result']['title'];
+  $u['bot']=enc($t);$u['chat']=$chat['result']['id'];$u['title']=$chat['result']['title'];$u['botname']=$me['result']['username'];
   put("u:$n",$u);out(['ok'=>true]);
 }
 fail('Not found',404);
