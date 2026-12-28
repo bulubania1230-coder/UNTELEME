@@ -117,19 +117,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'&&($_SERVER['HTTP_X_APP']??'')!=='1') fail
 
 if($a==='register'||$a==='login'){
   if($_SERVER['REQUEST_METHOD']!=='POST') fail('POST only',405);
-  $email=strtolower(trim($in['username']??''));$p=(string)($in['password']??'');
-  if(!filter_var($email,FILTER_VALIDATE_EMAIL)||substr($email,-10)!=='@gmail.com'||strlen($p)<8) fail('Sahi Gmail (@gmail.com) aur 8+ letters ka password dalo');
-  $n=substr(hash('sha256',$email),0,32);
+  $n=strtolower(trim($in['username']??''));$p=(string)($in['password']??'');
+  if(!preg_match('/^[a-z0-9_]{3,20}$/',$n)||strlen($p)<8) fail('Username 3-20 (a-z, 0-9, _) aur password 8+ letters ka ho');
   $rk='rl:'.hash('sha256',$_SERVER['HTTP_X_FORWARDED_FOR']??'').'_'.floor(time()/600);
   if(db('INCR',$rk)>20) fail('Bahut baar try kiya, 10 minute ruko',429);
   if($a==='register'){
     $k='ut_'.bin2hex(random_bytes(24));
-    $u=['name'=>$n,'email'=>$email,'pass'=>password_hash($p,PASSWORD_DEFAULT),'key'=>$k];
-    if(!db('SET',"u:$n",json_encode($u),'NX')) fail('Is Gmail se account pehle se hai, Login dabao');
+    $u=['name'=>$n,'pass'=>password_hash($p,PASSWORD_DEFAULT),'key'=>$k];
+    if(!db('SET',"u:$n",json_encode($u),'NX')) fail('Ye username pehle se liya hua hai');
     db('SET',"k:$k",$n);login($n);
   }
   $u=get("u:$n");
-  if(!$u||!password_verify($p,$u['pass'])) fail('Gmail ya password galat',401);
+  if(!$u||!password_verify($p,$u['pass'])) fail('Username ya password galat',401);
   login($n);
 }
 
@@ -137,7 +136,7 @@ $s=$_COOKIE['sid']??'';$n=$s?db('GET',"s:$s"):null;
 if(!$n) fail('Login karo',401);
 $u=get("u:$n");
 
-if($a==='me') out(['ok'=>true,'name'=>$u['email']??$n,'key'=>$u['key'],'channel'=>$u['title']??'']);
+if($a==='me') out(['ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'']);
 if($a==='files') out(['ok'=>true,'files'=>files($n)]);
 if($_SERVER['REQUEST_METHOD']!=='POST') fail('POST only',405);
 if($a==='logout'){db('DEL',"s:$s");out(['ok'=>true]);}
