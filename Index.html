@@ -1,0 +1,85 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNTELE — apni files, apna Telegram</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:Fredoka,system-ui,sans-serif;color:#17356b;background:linear-gradient(160deg,#e3f2ff,#fff,#ffe3f1,#d6eaff);background-attachment:fixed;overflow-x:hidden}
+header{display:flex;gap:12px;align-items:center;padding:14px;font-size:24px;color:#1f6fe5}
+main{position:relative;z-index:2;max-width:620px;margin:auto;padding:12px 14px 110px}
+.card{position:relative;z-index:2;background:#fffffff0;border:2px solid #fff;border-radius:26px;padding:22px;box-shadow:0 12px 40px #1f6fe533;animation:pop .5s}
+main.card{margin:40px auto;padding:22px}.center{text-align:center}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+input,button{font:inherit;width:100%;margin:6px 0;padding:13px;border-radius:14px;border:2px solid #b9d9ff}
+button{border:0;background:linear-gradient(90deg,#1f6fe5,#ff5fa8);color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:#ffe3f1;color:#c2256e}
+:focus-visible{outline:3px solid #ff5fa8}
+#menu{width:44px;margin:0;padding:6px}
+nav{position:fixed;inset:0 auto 0 0;width:250px;background:#fff;z-index:9;padding:24px 16px;transform:translateX(-105%);transition:.35s;box-shadow:8px 0 30px #1f6fe540}
+nav.open{transform:none}nav a{display:block;padding:14px;border-radius:12px;color:#17356b;text-decoration:none}nav a:hover{background:#ffe3f1}
+.drop{display:block;border:3px dashed #ff8cc0;border-radius:20px;padding:34px;font-size:18px;cursor:pointer;background:#f3f9ff}
+progress{width:100%;accent-color:#ff5fa8}
+code,pre{display:block;background:#eaf4ff;padding:12px;border-radius:12px;margin:8px 0;overflow:auto;word-break:break-all}pre{white-space:pre-wrap}
+.copy{cursor:pointer;border:1px dashed #1f6fe5}.row{padding:12px 0;border-bottom:1px solid #ffd0e6;word-break:break-word}
+#snow i{position:fixed;top:-30px;color:#7db8ff;font-style:normal;pointer-events:none;z-index:1;will-change:transform;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+.santa{position:fixed;top:70px;left:0;font-size:30px;white-space:nowrap;pointer-events:none;animation:fly 16s linear infinite}
+@keyframes fly{from{transform:translate(105vw,0)}50%{transform:translate(40vw,-25px)}to{transform:translate(-220px,0)}}
+.ground{position:fixed;bottom:0;width:100%;text-align:center;font-size:40px;padding-top:16px;background:#fff;border-radius:50% 50% 0 0;box-shadow:0 -6px 24px #9ccaff66}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#17356b;color:#fff;padding:12px 18px;border-radius:30px;opacity:0;pointer-events:none;z-index:10;width:max-content;max-width:90%}#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#snow,.santa{display:none}}
+</style></head><body>
+<div id="snow" aria-hidden="true"></div><div class="santa" aria-hidden="true">🦌🦌🛷🎅</div><div class="ground" aria-hidden="true">🎄 ⛄ 🎄 🎁 🎄</div>
+<header><button id="menu" aria-label="Menu" hidden>⋮</button><b>❄️ UNTELE</b></header>
+<nav id="nav"><a href="#home">🏠 Home</a><a href="#files">📁 My files</a><a href="#api">🔑 API</a><a href="#bot">🤖 Connect bot</a><a href="#help">📖 How to use</a><button id="logout">🚪 Logout</button></nav>
+<main>
+<section id="auth" class="card center" hidden><h1>⛄ Welcome to UNTELE</h1><p>Apni files apne Telegram channel me rakho, link se share karo.</p>
+<input id="user" placeholder="👤 Username" autocomplete="username"><input id="pass" type="password" placeholder="🔒 Password (8+)" autocomplete="current-password">
+<button data-auth="login">Login</button><button data-auth="register" class="alt">Naya account banao</button></section>
+<section data-page="home" class="card center" hidden><h1>Hello <span id="who"></span> 👋</h1><p id="status"></p>
+<label class="drop">☁️<br>Photo, video ya koi bhi file chuno<input id="file" type="file" hidden></label><progress id="bar" value="0" max="1" hidden></progress><b id="pct"></b><div id="result"></div></section>
+<section data-page="files" class="card" hidden><h2>📁 My files</h2><div id="list"></div></section>
+<section data-page="api" class="card" hidden><h2>🔑 Tumhari API key</h2><p>Kisi ko mat dena. Is key se tumhare channel me upload hota hai.</p><code id="key" class="copy"></code><button id="newkey" class="alt">♻️ Nayi key banao</button>
+<h3>Upload (max 4 MB)</h3><pre id="ex1"></pre><h3>Files ki list</h3><pre id="ex2"></pre><h3>Badi file (2 GB tak) percent ke saath</h3><pre id="ex3"></pre></section>
+<section data-page="bot" class="card" hidden><h2>🤖 Telegram bot connect</h2><input id="token" type="password" placeholder="Bot token (@BotFather se)"><input id="chat" placeholder="Channel @username ya -100… ID"><button id="connect">🔗 Connect</button></section>
+<section data-page="help" class="card" hidden><h2>📖 Kaise use kare</h2><ol><li>Telegram me @BotFather kholo, /newbot bhejo, token copy karo.</li><li>Ek channel banao. Settings → Administrators me apna bot add karo, Post Messages ON.</li><li>Menu ⋮ → Connect bot me token aur channel dalo. Private channel ka ID -100 se shuru hota hai.</li><li>Home par file chuno. Upload hone par link milega, link dabao to copy.</li><li>Jiske paas link hai wo seedha download kar sakta hai.</li></ol><p>Web se ek file 2 GB tak. Channel se message delete kiya to link band ho sakta hai.</p></section>
+</main><div id="toast" role="status"></div><script src="untele.js"></script><script>
+const $=s=>document.querySelector(s);let me,busy=false;
+const toast=m=>{$('#toast').textContent=m;$('#toast').className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').className='',3500)};
+async function api(a,body){
+  const form=body instanceof FormData;
+  const r=await fetch('/api/index.php?a='+a,body===undefined?{}:{method:'POST',headers:{'X-App':'1',...(form?{}:{'Content-Type':'application/json'})},body:form?body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({error:'Server error'}));
+  if(!d.ok){const e=Error(typeof d.error==='string'?d.error:'Server nahi mila: api/index.php aur vercel.json check karo');e.retry=d.retry;throw e}return d}
+const run=f=>async e=>{try{await f(e)}catch(x){toast('⚠️ '+x.message)}};
+function linkEl(url){const b=document.createElement('code');b.className='copy';b.textContent=url;return b}
+document.addEventListener('click',run(async e=>{
+  if(e.target.classList.contains('copy')){await navigator.clipboard.writeText(e.target.textContent);toast('✅ Copy ho gaya')}
+  if(!e.target.closest('#menu'))$('#nav').classList.remove('open')}));
+$('#menu').onclick=()=>$('#nav').classList.toggle('open');
+async function show(){
+  const p=location.hash.slice(1)||'home';
+  document.querySelectorAll('[data-page]').forEach(s=>s.hidden=!me||s.dataset.page!==p);
+  $('#auth').hidden=!!me;$('#menu').hidden=!me;
+  if(me&&p==='files'){const {files}=await api('files'),l=$('#list');l.textContent=files.length?'':'Abhi koi file nahi. Home se upload karo.';
+    files.forEach(f=>{const d=document.createElement('div');d.className='row';d.append(`📄 ${f.name} (${(f.size/1048576).toFixed(2)} MB)`,linkEl(f.link));l.append(d)})}}
+async function load(){
+  try{me=await api('me')}catch(e){me=null;if(e.message!=='Login karo')toast(e.message)}
+  if(me){$('#who').textContent=me.name;$('#key').textContent=me.key;$('#status').textContent=me.channel?'✅ Channel: '+me.channel:'⚠️ Pehle ⋮ menu se bot connect karo';
+    const u=location.origin+'/api/v1';
+    $('#ex1').textContent=`curl -X POST ${u} -H "X-API-Key: ${me.key}" -F "file=@photo.jpg"`;
+    $('#ex2').textContent=`curl ${u} -H "X-API-Key: ${me.key}"`;
+    $('#ex3').textContent=`<script src="${location.origin}/untele.js"><\/script>\n<script>\n  // file = <input type="file"> se\n  const d = await untele(file, "${me.key}", p => console.log(p + "%"));\n  console.log(d.link);\n<\/script>`.replace('<script>\n','<script type="module">\n')}
+  await show()}
+window.onhashchange=run(show);
+document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=run(async()=>{await api(b.dataset.auth,{username:$('#user').value,password:$('#pass').value});$('#pass').value='';location.hash='home';await load()}));
+$('#logout').onclick=run(async()=>{await api('logout',{});location.hash='';await load()});
+$('#newkey').onclick=run(async()=>{await api('newkey',{});await load();toast('Nayi key ban gayi')});
+$('#connect').onclick=run(async()=>{await api('connect',{token:$('#token').value,chat:$('#chat').value});$('#token').value='';await load();toast('✅ Bot connect ho gaya');location.hash='home'});
+$('#file').onchange=run(async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||busy)return;
+  busy=true;const bar=$('#bar'),pct=$('#pct');bar.hidden=false;bar.value=0;pct.textContent='0%';$('#result').textContent='';
+  try{const d=await untele(f,me.key,p=>{bar.value=p/100;pct.textContent=p+'%'});$('#result').append('🎉 Link (dabao to copy):',linkEl(d.link))}
+  finally{busy=false;bar.hidden=true;pct.textContent=''}});
+window.onbeforeunload=()=>busy||undefined;
+for(let i=0;i<22;i++){const s=document.createElement('i');s.textContent='❄';s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*16}px;animation-duration:${6+Math.random()*10}s;animation-delay:-${Math.random()*12}s`;$('#snow').append(s)}
+load();
+</script></body></html>
