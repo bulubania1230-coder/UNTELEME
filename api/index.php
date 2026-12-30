@@ -56,7 +56,7 @@ function saveFile($u,$name,$parts){
   $name=mb_substr(basename(str_replace(["\r","\n",'"','\\'],'_',$name)),0,150)?:'file';
   $f=['id'=>$id,'name'=>$name,'size'=>array_sum(array_column($parts,'size')),'parts'=>array_column($parts,'id'),'bot'=>$u['bot'],'time'=>time()];
   put("f:$id",$f);fb('POST','uf:'.$u['name'],['id'=>$id,'name'=>$name,'size'=>$f['size'],'time'=>$f['time']]);
-  return ['ok'=>true,'id'=>$id,'link'=>'https://'.$_SERVER['HTTP_HOST']."/d/$id"];
+  $l='https://'.$_SERVER['HTTP_HOST']."/d/$id";return ['ok'=>true,'id'=>$id,'link'=>$l,'url'=>$l];
 }
 function logit($n,$m){fb('POST',"log:$n",['m'=>$m,'t'=>time()]);}
 function removeFile($n,$id){
@@ -86,6 +86,8 @@ function login($name){
 $a=$_GET['a']??'';$id=preg_replace('/[^a-f0-9]/','',$_GET['id']??'');
 $in=json_decode(file_get_contents('php://input'),true)?:[];
 
+if(preg_match('#/api/(v1|upload)(/|\?|$)#',$_SERVER['REQUEST_URI']??'')) $a='v1';
+
 if($a==='d'||$a==='part'){
   $f=get("f:$id");if(!$f) fail('Link galat hai',404);
   if($a==='part') stream($f,(int)($_GET['n']??0));
@@ -101,9 +103,13 @@ if(w)await w.close();else{const l=document.createElement("a");l.href=URL.createO
 }
 
 if($a==='v1'){
-  header('Access-Control-Allow-Origin: *');header('Access-Control-Allow-Headers: X-API-Key, Content-Type');
+  header('Access-Control-Allow-Origin: *');header('Access-Control-Allow-Headers: X-API-Key, Authorization, Content-Type');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
   if($_SERVER['REQUEST_METHOD']==='OPTIONS') exit;
-  $k=$_SERVER['HTTP_X_API_KEY']??'';$n=$k?db('GET',"k:$k"):null;
+  $k=$_SERVER['HTTP_X_API_KEY']??'';
+  if(!$k&&preg_match('/Bearer\s+(\S+)/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m)) $k=$m[1];
+  if(!$k) $k=$_POST['key']??$_GET['key']??'';
+  $k=is_string($k)?trim($k):'';$n=preg_match('/^ut_[a-f0-9]{48}$/',$k)?db('GET',"k:$k"):null;
+  if(empty($_FILES['file'])&&$_FILES) $_FILES['file']=reset($_FILES);
   if(!$n) fail('Galat API key',401);
   $u=get("u:$n");$do=$_GET['do']??'';
   if($do==='info'){$l=files($n);out(['ok'=>true,'user'=>$n,'connected'=>!empty($u['bot']),'bot'=>$u['botname']??'','channel'=>$u['title']??'','files'=>count($l),'bytes'=>array_sum(array_column($l,'size'))]);}
@@ -115,6 +121,7 @@ if($a==='v1'){
     out(saveFile($u,(string)($in['name']??'file'),$p));
   }
   if($_SERVER['REQUEST_METHOD']==='POST'){
+    if(empty($_FILES['file'])) fail('File nahi mili: multipart/form-data me field "file" bhejo, ek request me 4 MB tak');
     $p=sendChunk($u,basename($_FILES['file']['name']??'file'));
     out(saveFile($u,$_FILES['file']['name'],[$p]));
   }
@@ -140,7 +147,7 @@ if($a==='register'||$a==='login'){
   login($n);
 }
 
-$s=$_COOKIE['sid']??'';$n=$s?db('GET',"s:$s"):null;
+$s=preg_replace('/[^a-f0-9]/','',(string)($_COOKIE['sid']??''));$n=$s?db('GET',"s:$s"):null;
 if(!$n) fail('Login karo',401);
 $u=get("u:$n");
 
