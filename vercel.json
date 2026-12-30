@@ -1,7 +1,29 @@
 {
-  "functions": { "api/index.php": { "runtime": "vercel-php@0.9.0", "maxDuration": 60 }, "api/dl.js": { "maxDuration": 300 } },
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.9.0",
+      "maxDuration": 60
+    },
+    "api/dl.js": {
+      "maxDuration": 300
+    }
+  },
   "rewrites": [
-    { "source": "/api/v1", "destination": "/api/index.php?a=v1" },
-    { "source": "/d/:id", "destination": "/api/dl?id=:id" }
+    {
+      "source": "/api/v1",
+      "destination": "/api/index.php?a=v1"
+    },
+    {
+      "source": "/api/v1/:path*",
+      "destination": "/api/index.php?a=v1"
+    },
+    {
+      "source": "/api/upload",
+      "destination": "/api/index.php?a=v1"
+    },
+    {
+      "source": "/d/:id",
+      "destination": "/api/dl?id=:id"
+    }
   ]
 }
