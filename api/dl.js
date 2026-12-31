@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
     const id = String(req.query.id || '').replace(/[^a-f0-9]/g, '');
     const raw = id && await (await fetch(`${DB_URL}/untele/f:${id}.json?auth=${DB_SECRET}`)).json();
     if (typeof raw !== 'string') return fail(404, 'Link galat hai');
-    const f = JSON.parse(raw), token = open(f.bot);
+    const f = JSON.parse(raw);
     const ranged = f.parts.length === Math.ceil(f.size / CH);
     let start = 0, end = f.size - 1;
     const m = ranged && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '');
@@ -28,9 +28,11 @@ module.exports = async (req, res) => {
       if (start > end) return fail(416, 'Range galat');
     }
     const part = async i => {
+      const [box, fid] = f.parts[i].includes('~') ? f.parts[i].split('~') : [f.bot, f.parts[i]];
+      const token = open(box);
       for (let t = 0; ; t++) {
         try {
-          const info = await (await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(f.parts[i])}`)).json();
+          const info = await (await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(fid)}`)).json();
           const r = info.ok && await fetch(`https://api.telegram.org/file/bot${token}/${info.result.file_path}`);
           if (r && r.ok) return Buffer.from(await r.arrayBuffer());
         } catch (e) {}
