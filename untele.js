@@ -15,22 +15,32 @@ async function untele(file, key, onPercent = () => {}) {
     x.onerror = () => no(Error('Internet check karo'));
     x.send(body);
   });
-  for (let i = 0; i < n; i++) {
+  const sent = new Array(n).fill(0);
+  const show = () => onPercent(Math.floor(sent.reduce((a, b) => a + b, 0) / n * 99));
+  let next = 0, workers = 2, failed = false;
+  const one = async i => {
     const blob = file.slice(i * CH, (i + 1) * CH), name = n > 1 ? `${file.name}.part${i + 1}` : file.name;
     for (let t = 0; ; t++) {
       const fd = new FormData();
-      fd.append('file', blob, name); fd.append('name', name);
+      fd.append('file', blob, name); fd.append('name', name); fd.append('i', i);
       try {
-        const d = await send('?do=chunk', fd, p => onPercent(Math.floor((i + p * 0.9) / n * 100)));
-        parts.push({ id: d.id, size: d.size });
-        break;
+        const d = await send('?do=chunk', fd, p => { sent[i] = p * 0.9; show(); });
+        parts[i] = { id: d.id, size: d.size };
+        if (d.bots > 1) workers = 3;
+        sent[i] = 1; show();
+        return;
       } catch (e) {
-        if (t > (e.retry ? 30 : 5)) throw e;
+        if (failed || t > (e.retry ? 30 : 5)) throw e;
         await new Promise(r => setTimeout(r, (e.retry || 3) * 1000));
       }
     }
-    onPercent(Math.floor((i + 1) / n * 99));
-  }
+  };
+  const work = async () => {
+    try { while (!failed && next < n) await one(next++); }
+    catch (e) { failed = true; throw e; }
+  };
+  await one(next++); // pehla tukda: bot ki ginti pata chalti hai
+  await Promise.all(Array.from({ length: workers }, work));
   const done = await send('?do=finish', JSON.stringify({ name: file.name, parts }));
   onPercent(100);
   return done; // done.link
