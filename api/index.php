@@ -59,10 +59,6 @@ function saveFile($u,$name,$parts){
   $l='https://'.$_SERVER['HTTP_HOST']."/d/$id";return ['ok'=>true,'id'=>$id,'link'=>$l,'url'=>$l];
 }
 function logit($n,$m){fb('POST',"log:$n",['m'=>$m,'t'=>time()]);}
-function removeFile($n,$id){
-  foreach(fb('GET',"uf:$n")?:[] as $k=>$e){if(($e['id']??'')===$id){fb('DELETE',"uf:$n/$k");db('DEL',"f:$id");logit($n,'File delete: '.$e['name']);out(['ok'=>true]);}}
-  fail('File nahi mili',404);
-}
 function files($n){
   $r=[];foreach(array_reverse(array_values(fb('GET',"uf:$n")?:[])) as $f){$f['link']='https://'.$_SERVER['HTTP_HOST'].'/d/'.$f['id'];$r[]=$f;}
   return $r;
@@ -103,17 +99,18 @@ if(w)await w.close();else{const l=document.createElement("a");l.href=URL.createO
 }
 
 if($a==='v1'){
-  header('Access-Control-Allow-Origin: *');header('Access-Control-Allow-Headers: X-API-Key, Authorization, Content-Type');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+  header('Access-Control-Allow-Origin: *');header('Access-Control-Allow-Headers: *, Authorization');header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
   if($_SERVER['REQUEST_METHOD']==='OPTIONS') exit;
-  $k=$_SERVER['HTTP_X_API_KEY']??'';
-  if(!$k&&preg_match('/Bearer\s+(\S+)/i',$_SERVER['HTTP_AUTHORIZATION']??'',$m)) $k=$m[1];
-  if(!$k) $k=$_POST['key']??$_GET['key']??'';
-  $k=is_string($k)?trim($k):'';$n=preg_match('/^ut_[a-f0-9]{48}$/',$k)?db('GET',"k:$k"):null;
+  $k='';
+  foreach(['HTTP_X_API_KEY','HTTP_API_KEY','HTTP_APIKEY','HTTP_UPLOAD_KEY','HTTP_X_UPLOAD_KEY','HTTP_KEY','HTTP_AUTHORIZATION'] as $h) if(!$k) $k=$_SERVER[$h]??'';
+  foreach(['key','api_key','apikey','apiKey','upload_key','uploadKey','token'] as $h) if(!$k) $k=$_POST[$h]??$_GET[$h]??$in[$h]??'';
+  $k=is_string($k)&&preg_match('/ut_[a-f0-9]{48}/',$k,$m)?$m[0]:'';
+  if(!$k) fail('API key nahi mili. Header X-API-Key me ya URL me ?key=ut_... bhejo',401);
+  $n=preg_match('/^ut_[a-f0-9]{48}$/',$k)?db('GET',"k:$k"):null;
   if(empty($_FILES['file'])&&$_FILES) $_FILES['file']=reset($_FILES);
   if(!$n) fail('Galat API key',401);
   $u=get("u:$n");$do=$_GET['do']??'';
   if($do==='info'){$l=files($n);out(['ok'=>true,'user'=>$n,'connected'=>!empty($u['bot']),'bot'=>$u['botname']??'','channel'=>$u['title']??'','files'=>count($l),'bytes'=>array_sum(array_column($l,'size'))]);}
-  if($do==='delete'&&$_SERVER['REQUEST_METHOD']==='POST') removeFile($n,$id);
   if($do==='chunk') out(['ok'=>true]+sendChunk($u,preg_replace('/[^\w.\- ]/u','_',$_POST['name']??'file')));
   if($do==='finish'){
     $p=$in['parts']??[];
@@ -121,6 +118,11 @@ if($a==='v1'){
     out(saveFile($u,(string)($in['name']??'file'),$p));
   }
   if($_SERVER['REQUEST_METHOD']==='POST'){
+    // bina multipart wale app: poori body hi file hai, naam ?name= se
+    if(empty($_FILES)&&!$in&&($raw=file_get_contents('php://input'))!==''){
+      $tmp=tempnam('/tmp','u');file_put_contents($tmp,$raw);
+      $_FILES['file']=['tmp_name'=>$tmp,'name'=>(string)($_GET['name']??'file.bin'),'size'=>strlen($raw),'error'=>0];
+    }
     if(empty($_FILES['file'])) fail('File nahi mili: multipart/form-data me field "file" bhejo, ek request me 4 MB tak');
     $p=sendChunk($u,basename($_FILES['file']['name']??'file'));
     out(saveFile($u,$_FILES['file']['name'],[$p]));
@@ -159,7 +161,6 @@ if($a==='newkey'){
   db('DEL','k:'.$u['key']);$u['key']='ut_'.bin2hex(random_bytes(24));
   put("u:$n",$u);db('SET','k:'.$u['key'],$n);out(['ok'=>true]);
 }
-if($a==='delete') removeFile($n,preg_replace('/[^a-f0-9]/','',$in['id']??''));
 if($a==='disconnect'){unset($u['bot'],$u['chat'],$u['title'],$u['botname']);put("u:$n",$u);logit($n,'Bot disconnect hua');out(['ok'=>true]);}
 if($a==='connect'){
   $t=trim($in['token']??'');$c=trim($in['chat']??'');
