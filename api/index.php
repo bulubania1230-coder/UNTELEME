@@ -40,16 +40,22 @@ function tg($token,$method,$p=[]){
   curl_setopt_array($h,[CURLOPT_RETURNTRANSFER=>1,CURLOPT_POSTFIELDS=>$p,CURLOPT_TIMEOUT=>50]);
   return json_decode((string)curl_exec($h),true)?:['ok'=>false,'description'=>'Telegram se connect nahi hua'];
 }
+function bots($u){return $u['bots']??(!empty($u['bot'])?[['bot'=>$u['bot'],'chat'=>$u['chat'],'title'=>$u['title']??'','botname'=>$u['botname']??'']]:[]);}
+function setBots($u,$l){
+  foreach(['bot','chat','title','botname'] as $x){if($l)$u[$x]=$l[0][$x];else unset($u[$x]);}
+  $u['bots']=$l;put('u:'.$u['name'],$u);
+}
 function sendChunk($u,$name){
   $f=$_FILES['file']??null;
   if(!$f||$f['error']||$f['size']>CHUNK) fail('File nahi mili ya 4 MB se badi hai');
   if(empty($u['bot'])) fail('Pehle Telegram bot connect karo');
-  $r=tg(dec($u['bot']),'sendDocument',['chat_id'=>$u['chat'],'disable_content_type_detection'=>'true',
+  $l=bots($u);$i=isset($_POST['i'])?abs((int)$_POST['i']):random_int(0,999);$b=$l[$i%count($l)];
+  $r=tg(dec($b['bot']),'sendDocument',['chat_id'=>$b['chat'],'disable_content_type_detection'=>'true',
     'document'=>new CURLFile($f['tmp_name'],'application/octet-stream',$name)]);
   if(!$r['ok']) out(['ok'=>false,'error'=>$r['description'],'retry'=>$r['parameters']['retry_after']??0],400);
   $m=$r['result'];$d=$m['document']??$m['video']??$m['animation']??$m['audio']??$m['sticker']??null;
   if(!$d) fail('Telegram ne file save nahi ki');
-  return ['id'=>$d['file_id'],'size'=>$f['size']];
+  return ['id'=>$b['bot'].'~'.$d['file_id'],'size'=>$f['size'],'bots'=>count($l)];
 }
 function saveFile($u,$name,$parts){
   $id=bin2hex(random_bytes(12));
@@ -64,7 +70,8 @@ function files($n){
   return $r;
 }
 function stream($f,$n){
-  $t=dec($f['bot']);$r=tg($t,'getFile',['file_id'=>$f['parts'][$n]??'']);
+  $x=$f['parts'][$n]??'';$box=$f['bot'];if(strpos($x,'~')!==false)[$box,$x]=explode('~',$x,2);
+  $t=dec($box);$r=tg($t,'getFile',['file_id'=>$x]);
   if(!$r['ok']) fail('File available nahi hai',404);
   $h=curl_init("https://api.telegram.org/file/bot$t/".$r['result']['file_path']);
   curl_setopt($h,CURLOPT_RETURNTRANSFER,1);$data=curl_exec($h);
@@ -153,7 +160,7 @@ $s=preg_replace('/[^a-f0-9]/','',(string)($_COOKIE['sid']??''));$n=$s?db('GET',"
 if(!$n) fail('Login karo',401);
 $u=get("u:$n");
 
-if($a==='me') out(['log'=>array_slice(array_reverse(array_values(fb('GET',"log:$n")?:[])),0,8),'ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'','bot'=>$u['botname']??'']);
+if($a==='me') out(['bots'=>array_map(function($b){return ['bot'=>$b['botname'],'channel'=>$b['title']];},bots($u)),'log'=>array_slice(array_reverse(array_values(fb('GET',"log:$n")?:[])),0,8),'ok'=>true,'name'=>$n,'key'=>$u['key'],'channel'=>$u['title']??'','bot'=>$u['botname']??'']);
 if($a==='files') out(['ok'=>true,'files'=>files($n)]);
 if($_SERVER['REQUEST_METHOD']!=='POST') fail('POST only',405);
 if($a==='logout'){db('DEL',"s:$s");out(['ok'=>true]);}
@@ -161,7 +168,7 @@ if($a==='newkey'){
   db('DEL','k:'.$u['key']);$u['key']='ut_'.bin2hex(random_bytes(24));
   put("u:$n",$u);db('SET','k:'.$u['key'],$n);out(['ok'=>true]);
 }
-if($a==='disconnect'){unset($u['bot'],$u['chat'],$u['title'],$u['botname']);put("u:$n",$u);logit($n,'Bot disconnect hua');out(['ok'=>true]);}
+if($a==='disconnect'){$l=bots($u);array_splice($l,(int)($in['i']??0),1);setBots($u,$l);logit($n,'Bot disconnect hua');out(['ok'=>true]);}
 if($a==='connect'){
   $t=trim($in['token']??'');$c=trim($in['chat']??'');
   if(!preg_match('/^\d+:[\w-]{30,}$/',$t)) fail('Bot token galat hai');
@@ -170,7 +177,10 @@ if($a==='connect'){
   if($chat['result']['type']!=='channel') fail('Ye channel nahi hai');
   $m=tg($t,'getChatMember',['chat_id'=>$c,'user_id'=>$me['result']['id']]);
   if(!$m['ok']||$m['result']['status']!=='administrator'||empty($m['result']['can_post_messages'])) fail('Bot ko admin banao aur Post Messages ON karo');
-  $u['bot']=enc($t);$u['chat']=$chat['result']['id'];$u['title']=$chat['result']['title'];$u['botname']=$me['result']['username'];logit($n,'Bot @'.$u['botname'].' connect hua');
-  put("u:$n",$u);out(['ok'=>true]);
+  $name=$me['result']['username'];
+  $l=array_values(array_filter(bots($u),function($b)use($name){return $b['botname']!==$name;}));
+  if(count($l)>=3) fail('Sirf 3 bot connect ho sakte hain, pehle ek disconnect karo');
+  $l[]=['bot'=>enc($t),'chat'=>$chat['result']['id'],'title'=>$chat['result']['title'],'botname'=>$name];
+  setBots($u,$l);logit($n,'Bot @'.$name.' connect hua');out(['ok'=>true]);
 }
 fail('Not found',404);
